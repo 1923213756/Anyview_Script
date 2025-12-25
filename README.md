@@ -26,17 +26,22 @@ pip install selenium
 ```
 
 ### 3. 配置脚本
-打开 `anyview_automator.py`，根据你的实际情况修改以下变量：
+本脚本使用 YAML 文件进行配置。请参考 `config.yaml.example` 创建一个 `config.yaml` 文件，并填写你的学号和密码：
 
-```python
-# 你的学号
-USERNAME = "3124004635"
+```yaml
+# 登录凭据
+credentials:
+  username: "你的学号"
+  password: "你的密码"
 
-# 你的密码 (在 main 函数中修改)
-password = "YOUR_PASSWORD" 
+# 其他配置 (通常保持默认)
+settings:
+  login_url: "https://anyview.gdut.edu.cn/student/"
+  solutions_root_dir: "gdut_anyview_example-main"
+  solutions_json_path: "solutions.json"
 ```
 
-> **注意**：脚本默认硬编码了密码，为安全起见，建议改回 `getpass` 输入方式或妥善保管代码。
+> **注意**：为了安全，请务必将 `config.yaml` 添加到 `.gitignore` 中（本仓库已默认添加），不要将包含私密信息的文件上传到公共仓库。
 
 ---
 

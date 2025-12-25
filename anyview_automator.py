@@ -12,15 +12,32 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException,
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
 
-# --- 配置 ---
-# AnyView学生端登录页面
-LOGIN_URL = "https://anyview.gdut.edu.cn/student/"
-# 包含README文件的根目录
-SOLUTIONS_ROOT_DIR = "gdut_anyview_example-main"
-# 您的学号
-USERNAME = "3124004635"
-# JSON存储路径
-SOLUTIONS_JSON_PATH = "solutions.json"
+import yaml
+
+# --- 配置加载 ---
+def load_config(config_path="config.yaml"):
+    """
+    从YAML文件加载配置。
+    """
+    if not os.path.exists(config_path):
+        print(f"错误: 找不到配置文件 {config_path}")
+        print("请参考 config.yaml.example 创建您的 config.yaml")
+        return None
+    
+    try:
+        with open(config_path, 'r', encoding='utf-8') as f:
+            config = yaml.safe_load(f)
+        return config
+    except Exception as e:
+        print(f"解析配置文件失败: {e}")
+        return None
+
+# 初始化占位符，将在 main 中加载
+LOGIN_URL = ""
+SOLUTIONS_ROOT_DIR = ""
+USERNAME = ""
+SOLUTIONS_JSON_PATH = ""
+PASSWORD = ""
 
 def get_solutions_from_disk(root_dir):
     """
@@ -423,6 +440,22 @@ def main():
     """
     主函数，协调整个自动化流程。
     """
+    # 0. 加载配置
+    config = load_config()
+    if not config:
+        return
+
+    global LOGIN_URL, SOLUTIONS_ROOT_DIR, USERNAME, SOLUTIONS_JSON_PATH, PASSWORD
+    LOGIN_URL = config.get('settings', {}).get('login_url', "https://anyview.gdut.edu.cn/student/")
+    SOLUTIONS_ROOT_DIR = config.get('settings', {}).get('solutions_root_dir', "gdut_anyview_example-main")
+    SOLUTIONS_JSON_PATH = config.get('settings', {}).get('solutions_json_path', "solutions.json")
+    USERNAME = config.get('credentials', {}).get('username', "")
+    PASSWORD = config.get('credentials', {}).get('password', "")
+
+    if not USERNAME or not PASSWORD:
+        print("错误: 配置文件中缺少用户名或密码")
+        return
+
     # 1. 尝试从JSON加载或重新扫描
     solutions = []
     if os.path.exists(SOLUTIONS_JSON_PATH):
@@ -443,12 +476,8 @@ def main():
 
     print(f"\n准备处理 {len(solutions)} 个题目的答案。")
 
-    # 2. 获取用户密码
-    # password = getpass.getpass(prompt=f"请输入账号 {USERNAME} 的密码: ")
-    password = "Lele520666"
-    if not password:
-        print("密码不能为空。")
-        return
+    # 2. 凭据已从配置加载
+    password = PASSWORD
 
     # 3. 初始化WebDriver
     #

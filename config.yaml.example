@@ -1,0 +1,12 @@
+# AnyView Automator Configuration Template
+
+# 登录凭据
+credentials:
+  username: "YOUR_STUDENT_ID"
+  password: "YOUR_PASSWORD"
+
+# 其他配置
+settings:
+  login_url: "https://anyview.gdut.edu.cn/student/"
+  solutions_root_dir: "gdut_anyview_example-main"
+  solutions_json_path: "solutions.json"
